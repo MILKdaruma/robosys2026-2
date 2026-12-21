@@ -2,22 +2,42 @@
 # SPDX-FileCopyrightText: 2026 Teruma Yamamoto <TRyamamototeruma@gmail.com>
 # SPDX-License-Identifier: BSD-3-Clause
 import sys
+from decimal import Decimal, DecimalException
 
-try:
-    bb_weight, velocity = sys.stdin.read().split("\\")
-    
-    bb_weight = float(bb_weight) / 1000
-    velocity = float(velocity)
-    
-    energy = 0.5 * bb_weight * velocity ** 2
+THRESHOLD = Decimal("0.97")
 
-    if energy > 0.97:
-        print(f"規制初速です: エネルギー {energy:.3f} J")
-    else:
-        print(f"合法です: エネルギー {energy:.3f} J")
 
-except ValueError:
-    print("エラー: 数値を入力してください")
-except Exception as e:
-    print(f"エラー: {e}")
+def calculate(line):
+    fields = line.split()
+    if len(fields) != 2:
+        raise ValueError("質量と初速を空白で区切ってください")
+    try:
+        mass, speed = map(Decimal, fields)
+    except DecimalException:
+        raise ValueError("数値を入力してください") from None
+    if not mass.is_finite() or mass <= 0:
+        raise ValueError("質量は正の有限値にしてください")
+    if not speed.is_finite() or speed < 0:
+        raise ValueError("初速は0以上の有限値にしてください")
+    return mass * speed * speed / 2000
 
+
+def main():
+    line_number = 0
+    for line_number, line in enumerate(sys.stdin, 1):
+        try:
+            energy = calculate(line)
+        except (ValueError, DecimalException) as error:
+            message = str(error) if isinstance(error, ValueError) else "計算範囲外です"
+            print(f"bbsyosoku: {line_number}行目: {message}", file=sys.stderr)
+            return 1
+        print(f"{energy:.3f} {int(energy > THRESHOLD)}")
+
+    if line_number == 0:
+        print("bbsyosoku: 入力がありません", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
