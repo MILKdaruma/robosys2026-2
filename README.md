@@ -83,6 +83,23 @@ $ bash test.bash
 OK
 ```
 
+## 参考文献
+Pythonの算術演算子（四則演算、べき乗、リスト・文字列の結合など）
+
+https://note.nkmk.me/python-arithmetic-operator/
+
+[5分でマスター]初心者はまずREADMEを書け[テンプレート付き]
+
+https://qiita.com/Canard_engineer_c_cpp/items/81ce4e53881138dbf37f
+
+サバゲーエアガンの初速、弾速、J(ジュール)とは？
+
+https://beforester.net/media/sabage-airgun-velocity-energy-terms
+
+ＢＢ弾初速、重量、Ｊ（ジュ－ル）換算表
+
+https://gunnsougg.dayuh.net/dansoku.html
+
 ## ライセンス
 
 [BSD-3-Clause](LICENSE) の条件に従って使用および再配布できます。
