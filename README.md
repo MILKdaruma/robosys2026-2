@@ -1,118 +1,92 @@
-# robosys2026
-ロボットシステム学　課題
+# bbsyosoku
+
+BB弾の質量と初速から運動エネルギーを計算するコマンドです。測定データを1行ずつ読み取り、運動エネルギーと、設定値の0.97 Jを超えたかどうかを出力します。
+
 ## 目次
-- [概要](#概要)
 
-- [クローン方法](#クローン方法)
-
-- [ディレイへの移動](#ディレイへの移動)
-
-- [実行方法](#実行方法)
-
-- [注意](#注意)
-
-- [必要なソフトウェア](#必要なソフトウェア)
-
-- [テスト環境](#テスト環境)
-
-- [参考文献](#参考文献)
-
+- [動作環境](#動作環境)
+- [インストール](#インストール)
+- [使い方](#使い方)
+- [エラー処理](#エラー処理)
+- [テスト](#テスト)
 - [ライセンス](#ライセンス)
 
-## 概要
-エアソフトガンで用いる６㎜BB弾の初速をジュールに変換し合法か違反かを計測するプログラムです。
-また0.97J以上は念のため規制初速としています。
+## 動作環境
 
-## クローン方法
+GitHub Actionsのテスト構成は次のとおりです。
 
-### リポジトリをクローン
-以下のコマンドをターミナル上で実行します。
+- Ubuntu 24.04
+- Python 3.10、3.11、3.12、3.13、3.14
+
+計算にはPythonの標準ライブラリだけを使います。リポジトリの取得にはGit、テストにはBashが必要です。
+
+## インストール
+
+行頭の `$` はプロンプトです。入力するときは省いてください。
+
+```console
+$ git clone https://github.com/MILKdaruma/robosys2026-2.git
+$ cd robosys2026-2
 ```
-git clone https://github.com/MILKdaruma/robosys2026-2
+
+## 使い方
+
+標準入力に1行につき1件の測定値を渡します。1列目は質量（g）、2列目は初速（m/s）です。列の間はスペースまたはタブで区切ります。
+
+```console
+$ echo '0.2 50' | ./bbsyosoku
+0.250 0
 ```
-## ディレクトリへの移動
+
+質量をkgに換算し、初速の2乗を掛けて2で割ります。標準出力には空白区切りで2つの数値が並びます。
+
+| 列 | 内容 |
+| --- | --- |
+| 1 | 運動エネルギー（J）。小数点以下3桁で表示 |
+| 2 | 表示用に丸める前の値が0.97 J以下なら `0`、超えたら `1` |
+
+0.97 Jはこのコマンドの比較用の設定値です。法令への適合性は判定しません。
+
+### 複数行の計算
+
+```console
+$ printf '%s\n' '0.2 50' '0.2 100' | ./bbsyosoku
+0.250 0
+1.000 1
 ```
-cd robosys2026-2
+
+### エネルギーだけを取り出す方法
+
+```console
+$ printf '%s\n' '0.2 50' '0.2 100' | ./bbsyosoku | cut -d ' ' -f 1
+0.250
+1.000
 ```
-## 実行方法
 
-### bbsyosokuについて
-BB弾の重さ(0.2g,0.25g,0.28g)と初速（m/s)を入力するとジュールに変換し規制初速かを計測します。
+## エラー処理
 
-### 実行コード
+質量には正の有限値、初速には0以上の有限値を指定します。全行を処理できた場合の終了ステータスは `0` です。
+
+入力が空の場合や、空行、列数の誤り、不正な値を検出した場合は、標準エラー出力に原因を表示して終了ステータス `1` で停止します。エラーより前の行の結果は標準出力に残ります。
+
+```console
+$ echo '0.2 abc' | ./bbsyosoku
+bbsyosoku: 1行目: 数値を入力してください
+$ echo $?
+1
 ```
-echo "BB弾の重さ(g)\初速(m/s)" | ./bbsyosoku
+
+## テスト
+
+```console
+$ bash test.bash
+OK
 ```
-”BB弾の重さ”、”初速”はそれぞれ書き換えてください。
 
-### 実行例
-### BB弾:0.25g　初速:82m/s の場合
-・実行
-```
-echo "0.25\82" | ./bbsyosoku
-```
-・実行結果
-```
-合法です: エネルギー 0.841 J
-```
-### BB弾:0.2g 初速:102m/s の場合
-・実行
-```
-echo "0.2\102" | ./bbsyosoku
-```
-・実行結果
-```
-規制初速です: エネルギー 1.040 J
-```
-### 数値以外の文字の場合
-・実行
-```
-echo "abc\100" | ./bbsyosoku
-```
-・実行結果
-```
-エラー: 数値を入力してください
-```
-## 注意
-小数点の切り上げ、四捨五入により他サイトの数値と多少のズレが起きる可能性があります。
+## ライセンス
 
-## 必要なソフトウェア
-Python
-　テスト済みバージョン: 3.10〜3.14
+[BSD-3-Clause](LICENSE) の条件に従って使用および再配布できます。
 
-## テスト環境
-Ubuntu 24.04 LTS
+コードの一部には、著者の許可を得て、Ryuichi Uedaの[講義資料](https://github.com/ryuichiueda/slides_marp/tree/master/robosys2024)とTaro Suzukiの[講義資料](https://github.com/tarolab-cit/lectures/tree/main/robosys2026)のコードを使用しています。両資料のライセンスはCC BY-SA 4.0です。
 
-## 参考文献
-Pythonの算術演算子（四則演算、べき乗、リスト・文字列の結合など）
-
-https://note.nkmk.me/python-arithmetic-operator/
-
-[5分でマスター]初心者はまずREADMEを書け[テンプレート付き]
-
-https://qiita.com/Canard_engineer_c_cpp/items/81ce4e53881138dbf37f
-
-素敵なREADMEの書き方✨
-
-https://qiita.com/koeri3/items/f85a617dcb6efebb2cab
-
-https://github.com/greymd/tmux-xpanes
-
-サバゲーエアガンの初速、弾速、J(ジュール)とは？
-
-https://beforester.net/media/sabage-airgun-velocity-energy-terms
-
-ＢＢ弾初速、重量、Ｊ（ジュ－ル）換算表
-
-https://gunnsougg.dayuh.net/dansoku.html
-
-# ライセンス
-・このソフトウェアパッケージは，3条項BSDライセンスの下，再頒布および使用が許可されます。
-
-・このパッケージのコードの一部は，下記のスライド（CC-BY-SA 4.0 by Ryuichi Ueda, CC-BY-SA 4.0 by Taro Suzuki）のものを，本人の許可を得て自身の著作としたものです。
-
-https://github.com/ryuichiueda/slides_marp/tree/master/robosys2024
-
-https://github.com/tarolab-cit/lectures/tree/main/robosys2026
-
-🄫 2026 teruma yamamoto
+© 2026 Teruma Yamamoto
